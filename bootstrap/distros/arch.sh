@@ -4,7 +4,11 @@ set -euo pipefail
 
 distro_install_opencode() {
   [ "${CONFIG_ONLY:-0}" != 1 ] || return 0
-  pkg_install opencode
+  source "$DOTFILES_ROOT/bootstrap/lib/opencode.sh"
+  if ! command_exists opencode && [ ! -x "$HOME/.opencode/bin/opencode" ]; then
+    pkg_install curl ca-certificates tar gzip
+  fi
+  opencode_install_upstream
 }
 
 distro_install_antigravity() {

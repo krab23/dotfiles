@@ -181,7 +181,6 @@ for distro in arch debian ubuntu; do
   if [ "$distro" = arch ]; then
     contains 'pacman -Syu --noconfirm'
     contains 'docker docker-compose docker-buildx'
-    contains 'pacman -S --noconfirm --needed opencode'
   else
     contains 'docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin'
     contains 'build-essential nodejs npm python3 python3-pip python3-venv python3-pynvim'
@@ -369,14 +368,9 @@ install --distro arch --skip git,zsh,starship,nvim,docker,opencode,antigravity
 no_commands
 printf 'ok: real install preflight and independent git package, empty selection skips sudo\n'
 
-install --distro arch --only opencode
-grep -Fxq 'sudo pacman -S --noconfirm --needed opencode' "$MOCK_LOG" || fail 'OpenCode package missing'
-: > "$MOCK_LOG"
-printf 'ok: standalone Arch OpenCode package installation\n'
-
 # Exercise upstream installation without contacting the network or executing the
 # real installer. The downloaded stub checks arguments and writes a fake binary.
-for distro in debian ubuntu; do
+for distro in arch debian ubuntu; do
   ROOT="$ROOT" DISTRO_FAMILY="$distro" bash -c '
     source "$ROOT/bootstrap/lib/common.sh"
     source "$ROOT/bootstrap/lib/packages.sh"
@@ -409,13 +403,17 @@ for distro in debian ubuntu; do
     opencode() { printf "opencode v2.0.18\n"; }
     module_opencode
   ' > "$OUT" 2>&1
-  grep -Fxq 'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates tar gzip' "$MOCK_LOG" || fail 'OpenCode upstream dependencies missing'
+  if [ "$distro" = arch ]; then
+    grep -Fxq 'sudo pacman -S --noconfirm --needed curl ca-certificates tar gzip' "$MOCK_LOG" || fail 'OpenCode upstream dependencies missing (Arch)'
+  else
+    grep -Fxq 'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates tar gzip' "$MOCK_LOG" || fail 'OpenCode upstream dependencies missing'
+  fi
   contains 'OpenCode already installed'
   contains 'Existing OpenCode V1 is retained'
   [ -z "$(ls -A "$TMPDIR")" ] || fail 'OpenCode installer leaked temp'
   : > "$MOCK_LOG"
 done
-printf 'ok: Debian/Ubuntu upstream installer arguments, dependencies, reuse and cleanup\n'
+printf 'ok: Arch/Debian/Ubuntu OpenCode upstream installer arguments, dependencies, reuse and cleanup\n'
 
 # Exercise Antigravity CLI installation with mocked manifest, SHA-512 check,
 # tar.gz extraction, checksum rejection, and existing-binary reuse.

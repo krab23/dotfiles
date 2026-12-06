@@ -136,7 +136,7 @@ message; completed steps are generally reused.
   server's allow policy. V2 reloads config changes automatically; use `/reload`
   for a full reload.
   The repository-root `opencode.json` is the separate project configuration.
-- Arch installs the `opencode` package. Debian/Ubuntu use the official V2 installer
+- Arch and Debian/Ubuntu use the official V2 installer
   at `https://opencode.ai/v2/install`
   under `~/.opencode/bin`, reusing an existing installation. The zsh config already
   adds that directory to PATH; with another shell, add it yourself or launch
@@ -173,8 +173,8 @@ in `~/.zshrc.local` still takes precedence over the shell's default.
 
 Rerunning bootstrap ensures packages/configs and restores the checked-in Neovim
 plugin lock. Compatible existing Neovim/Node/Tree-sitter binaries and installed
-Mason tools are reused. It is not a universal updater: Oh My Zsh and an existing
-Debian Starship/OpenCode installations use their own update mechanisms. Update archive
+Mason tools are reused. It is not a universal updater: Oh My Zsh and existing
+upstream Starship/OpenCode installations use their own update mechanisms. Update archive
 version/checksum pins together in `bootstrap/lib/nvim.sh`; use `:Lazy update`
 deliberately and review `nvim/lazy-lock.json` afterward.
 

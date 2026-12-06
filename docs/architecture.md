@@ -25,8 +25,8 @@ Common helpers:
 - `bootstrap/lib/distro_detect.sh`: distro detection/validation
 - `bootstrap/lib/nvim.sh`: pinned archive downloads with SHA256 verification,
   executable selection, version checks, and headless provisioning entry points
-- `bootstrap/lib/opencode.sh`: user-local upstream installation for Debian/Ubuntu;
-  distro hooks own dependencies and Arch's native package installation
+- `bootstrap/lib/opencode.sh`: user-local upstream installation for Arch and
+  Debian/Ubuntu; distro hooks own package dependencies
 - `bootstrap/lib/antigravity.sh`: manifest-driven, SHA-512 verified installation
   of `agy` into `~/.local/bin/agy` without modifying shell rc or auth state
 
@@ -80,7 +80,7 @@ JSON file. The existing server default remains global `"permission": "allow"`;
 the CLI default does not autoaccept requests but cannot override server allow rules.
 Provider examples are opt-in manual merges. See `opencode/README.md`.
 Project/agent rules and an existing global JSONC config can override the default.
-Arch uses its native package; Debian/Ubuntu use `https://opencode.ai/v2/install` with
+Arch and Debian/Ubuntu use `https://opencode.ai/v2/install` with
 `--no-modify-path`, reusing an executable on PATH or at `~/.opencode/bin/opencode`.
 The zsh configuration already includes that user-local bin directory.
 Existing V1 binaries are reported and retained; migration is a separate explicit
