@@ -174,6 +174,7 @@ return {
     },
     config = function()
       local dap = require("dap")
+      local dap_paths = require("dap_paths")
       -- Mason v2 removed Package:get_install_path(). Use its configured root.
       local mason_root = require("mason.settings").current.install_root_dir
 
@@ -181,7 +182,7 @@ return {
         type = "server",
         port = "${port}",
         executable = {
-          command = mason_root .. "/bin/codelldb",
+          command = dap_paths.codelldb_command(mason_root),
           args = { "--port", "${port}" },
           detached = false,
         },
@@ -209,11 +210,9 @@ return {
         }
       end
 
-      local debugpy_path = mason_root .. "/packages/debugpy/venv/bin/python"
-
       dap.adapters.python = {
         type = "executable",
-        command = debugpy_path,
+        command = dap_paths.debugpy_python(mason_root),
         args = { "-m", "debugpy.adapter" },
       }
 
@@ -224,28 +223,7 @@ return {
           name = "Launch file",
           program = "${file}",
           pythonPath = function()
-            local venv = vim.fn.getenv("VIRTUAL_ENV")
-
-            if venv and venv ~= vim.NIL and venv ~= "" then
-              return venv .. "/bin/python"
-            end
-
-            local project_python = vim.fn.getcwd() .. "/.venv/bin/python"
-            if vim.fn.executable(project_python) == 1 then
-              return project_python
-            end
-
-            local python3 = vim.fn.exepath("python3")
-            if python3 and python3 ~= "" then
-              return python3
-            end
-
-            local python = vim.fn.exepath("python")
-            if python and python ~= "" then
-              return python
-            end
-
-            return "python"
+            return dap_paths.python_path()
           end,
         },
       }

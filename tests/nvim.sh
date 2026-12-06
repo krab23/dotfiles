@@ -185,6 +185,8 @@ if command -v nvim >/dev/null; then
     '+lua local ok, err = pcall(dofile, vim.env.DOTFILES_ROOT .. "/nvim/tests/clipboard.lua"); if not ok then print(err); vim.cmd("cquit 1") end' '+qa!'
   nvim --headless -u NONE -i NONE \
     '+lua local ok, err = pcall(dofile, vim.env.DOTFILES_ROOT .. "/nvim/tests/tooling.lua"); if not ok then print(err); vim.cmd("cquit 1") end' '+qa!'
+  nvim --headless -u NONE -i NONE \
+    '+lua local ok, err = pcall(dofile, vim.env.DOTFILES_ROOT .. "/nvim/tests/dap_paths.lua"); if not ok then print(err); vim.cmd("cquit 1") end' '+qa!'
   # Neovim itself continues after init.lua errors. Both provisioning entry points
   # must return failure before touching plugins/tools, including early require errors.
   (
