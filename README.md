@@ -1,8 +1,9 @@
 # dotfiles
 
 Personal dotfiles and a **post-install** bootstrap for Git, zsh + Oh My Zsh,
-Starship, Neovim, Docker, and OpenCode. Running without module flags installs these
-default modules; optional modules must be selected explicitly with `--only`.
+Starship, Neovim, Docker, OpenCode, and Antigravity CLI. Running without module
+flags installs these default modules; optional modules must be selected
+explicitly with `--only`.
 
 Primary targets:
 - Native Arch Linux x86-64
@@ -62,10 +63,11 @@ languages, runtime dependencies, and troubleshooting.
 ./bootstrap/install.sh --enable-docker-prune
 ```
 
-- `--only` and `--skip` accept `git,zsh,starship,nvim,docker,opencode`; skip wins if both
-  name the same module. Unknown names and malformed lists fail before changes.
-- All currently implemented modules are defaults. Antigravity and llama.cpp are
-  planned optional modules, not yet available; see the
+- `--only` and `--skip` accept `git,zsh,starship,nvim,docker,opencode,antigravity`;
+  skip wins if both name the same module. Unknown names and malformed lists fail
+  before changes.
+- All currently implemented modules are defaults. `llama.cpp` remains a planned
+  optional module, not yet available; see the
   [inventory and expansion plan](docs/bootstrap-expansion.md). `--skip` will never
   enable optional modules.
 - `--config-only` links the selected configs and creates the Git local-override
@@ -142,6 +144,11 @@ message; completed steps are generally reused.
   Existing V1 installations are retained and reported, not automatically migrated.
   Follow the [V2 migration guide](https://opencode.ai/v2/docs/migrate-v1); remove
   package-managed V1 before using the V2 installer.
+- Antigravity CLI (`agy`) is installed on Arch and Debian/Ubuntu directly from the
+  official release manifest with SHA-512 verification into `~/.local/bin/agy`,
+  reusing any existing installation on PATH or in `~/.local/bin/agy`. It does not
+  edit `~/.zshrc` (which already includes `~/.local/bin`) or modify
+  `~/.gemini/antigravity-cli/`; run `agy` after installation to sign in.
 
 Both `C.UTF-8` and `en_US.UTF-8` support Unicode. `en_US.UTF-8` supplies US English regional
 conventions; `C.UTF-8` uses the simpler C conventions with UTF-8 support. `LANG`

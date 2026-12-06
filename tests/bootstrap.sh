@@ -64,14 +64,14 @@ if MOCK_HOME=/other install --only git; then fail 'accepted mismatched home'; fi
 contains 'HOME must match'
 no_commands
 install --help
-contains 'Run only selected modules (git,zsh,starship,nvim,docker,opencode)'
-contains 'Without --only, run default modules: git,zsh,starship,nvim,docker,opencode'
+contains 'Run only selected modules (git,zsh,starship,nvim,docker,opencode,antigravity)'
+contains 'Without --only, run default modules: git,zsh,starship,nvim,docker,opencode,antigravity'
 contains 'Optional modules require --only; --skip never enables them.'
 no_commands
 ROOT="$ROOT" bash -c '
   source "$ROOT/bootstrap/lib/common.sh"
-  [ "$(bootstrap_module_names)" = git,zsh,starship,nvim,docker,opencode ]
-  [ "$(bootstrap_default_module_names)" = git,zsh,starship,nvim,docker,opencode ]
+  [ "$(bootstrap_module_names)" = git,zsh,starship,nvim,docker,opencode,antigravity ]
+  [ "$(bootstrap_default_module_names)" = git,zsh,starship,nvim,docker,opencode,antigravity ]
   [ "${#BOOTSTRAP_OPTIONAL_MODULES[@]}" = 0 ]
   validate_module_csv "$(bootstrap_module_names)"
 ' > "$OUT" 2>&1
@@ -85,10 +85,10 @@ printf 'ok: arguments and account validation precede mutation\n'
   mkdir -p "$fixture/bootstrap/lib" "$fixture/bootstrap/distros" "$fixture/bootstrap/modules" "$fixture/tmp"
   cp "$ROOT/bootstrap/install.sh" "$fixture/bootstrap/install.sh"
   cp "$ROOT/bootstrap/lib/"{distro_detect,packages}.sh "$fixture/bootstrap/lib/"
-  sed 's/^BOOTSTRAP_OPTIONAL_MODULES=()$/BOOTSTRAP_OPTIONAL_MODULES=(antigravity llamacpp)/' \
+  sed 's/^BOOTSTRAP_OPTIONAL_MODULES=()$/BOOTSTRAP_OPTIONAL_MODULES=(opttool llamacpp)/' \
     "$ROOT/bootstrap/lib/common.sh" > "$fixture/bootstrap/lib/common.sh"
   printf ':\n' > "$fixture/bootstrap/distros/arch.sh"
-  for module in git zsh starship nvim docker opencode antigravity llamacpp; do
+  for module in git zsh starship nvim docker opencode antigravity opttool llamacpp; do
     printf 'module_%s() { run_cmd touch "$HOME/ran-%s"; }\n' "$module" "$module" \
       > "$fixture/bootstrap/modules/$module.sh"
   done
@@ -101,24 +101,24 @@ printf 'ok: arguments and account validation precede mutation\n'
     bash "$fixture/bootstrap/install.sh" --distro arch "$@" > "$OUT" 2>&1
   }
   fixture_install --help
-  contains 'Run only selected modules (git,zsh,starship,nvim,docker,opencode,antigravity,llamacpp)'
-  contains 'Without --only, run default modules: git,zsh,starship,nvim,docker,opencode'
+  contains 'Run only selected modules (git,zsh,starship,nvim,docker,opencode,antigravity,opttool,llamacpp)'
+  contains 'Without --only, run default modules: git,zsh,starship,nvim,docker,opencode,antigravity'
   no_commands
 
   fixture_install --config-only
-  for module in git zsh starship nvim docker opencode; do
+  for module in git zsh starship nvim docker opencode antigravity; do
     [ -f "$HOME/ran-$module" ] || fail "default module not selected: $module"
   done
-  [ ! -e "$HOME/ran-antigravity" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'default enabled optional modules'
+  [ ! -e "$HOME/ran-opttool" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'default enabled optional modules'
   no_commands
 
   fixture_install --skip git --config-only
   [ ! -e "$HOME/ran-git" ] && [ -f "$HOME/ran-zsh" ] || fail 'skip changed default selection'
-  [ ! -e "$HOME/ran-antigravity" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'skip enabled optional modules'
+  [ ! -e "$HOME/ran-opttool" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'skip enabled optional modules'
   no_commands
 
-  fixture_install --only antigravity,llamacpp --config-only
-  [ -f "$HOME/ran-antigravity" ] && [ -f "$HOME/ran-llamacpp" ] || fail 'explicit optional selection failed'
+  fixture_install --only opttool,llamacpp --config-only
+  [ -f "$HOME/ran-opttool" ] && [ -f "$HOME/ran-llamacpp" ] || fail 'explicit optional selection failed'
   [ "$(find "$HOME" -type f | wc -l)" -eq 2 ] || fail 'optional-only ran defaults'
   no_commands
 
@@ -127,27 +127,27 @@ printf 'ok: arguments and account validation precede mutation\n'
   [ "$(find "$HOME" -type f | wc -l)" -eq 1 ] || fail 'mixed selection ran extra modules'
   no_commands
 
-  fixture_install --only antigravity --skip antigravity
+  fixture_install --only opttool --skip opttool
   [ -z "$(ls -A "$HOME")" ] || fail 'empty optional selection ran a module'
   no_commands
 
-  fixture_install --skip git,zsh,starship,nvim,docker,opencode
+  fixture_install --skip git,zsh,starship,nvim,docker,opencode,antigravity
   [ -z "$(ls -A "$HOME")" ] || fail 'skipping all defaults enabled an optional module'
   no_commands
 
-  for args in '--dry-run' '--only llamacpp --dry-run' '--only antigravity --config-only --dry-run'; do
+  for args in '--dry-run' '--only llamacpp --dry-run' '--only opttool --config-only --dry-run'; do
     # Intentional word splitting for this fixed argument table.
     fixture_install $args
     [ -z "$(ls -A "$HOME")" ] || fail 'optional fixture dry-run changed HOME'
     [ -z "$(ls -A "$TMPDIR")" ] || fail 'optional fixture dry-run created temporary files'
     no_commands
   done
-  contains 'Running module: antigravity'
+  contains 'Running module: opttool'
   contains '[dry-run] touch'
 
   fixture_install
-  [ ! -e "$HOME/ran-antigravity" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'real-mode default enabled optional modules'
-  [ "$(find "$HOME" -type f | wc -l)" -eq 6 ] || fail 'real-mode defaults changed'
+  [ ! -e "$HOME/ran-opttool" ] && [ ! -e "$HOME/ran-llamacpp" ] || fail 'real-mode default enabled optional modules'
+  [ "$(find "$HOME" -type f | wc -l)" -eq 7 ] || fail 'real-mode defaults changed'
   grep -Fxq 'sudo -v' "$MOCK_LOG" || fail 'default fixture missed sudo preflight'
   [ "$(wc -l < "$MOCK_LOG")" -eq 1 ] || fail 'default fixture ran unexpected commands'
   : > "$MOCK_LOG"
@@ -158,7 +158,7 @@ printf 'ok: arguments and account validation precede mutation\n'
   [ "$(wc -l < "$MOCK_LOG")" -eq 1 ] || fail 'fixture ran unexpected commands'
   : > "$MOCK_LOG"
 
-  for args in '--only unknown --config-only' '--only llamacpp, --dry-run' '--skip antigravity,,llamacpp'; do
+  for args in '--only unknown --config-only' '--only llamacpp, --dry-run' '--skip opttool,,llamacpp'; do
     if fixture_install $args; then fail "optional fixture accepted $args"; fi
     [ -z "$(ls -A "$HOME")" ] || fail 'invalid optional selection changed HOME'
     no_commands
@@ -174,6 +174,7 @@ for distro in arch debian ubuntu; do
   contains 'Running module: nvim'
   contains 'Running module: docker'
   contains 'Running module: opencode'
+  contains 'Running module: antigravity'
   contains 'ensure user crontab contains'
   contains 'DOTFILES_NVIM_PROVISION=1'
   if grep -Eq 'locale-gen|LANG=' "$OUT"; then fail 'bootstrap alters locale'; fi
@@ -364,7 +365,7 @@ grep -Fxq 'sudo -v' "$MOCK_LOG" || fail 'no sudo preflight'
 grep -Fxq 'sudo pacman -Syu --noconfirm' "$MOCK_LOG" || fail 'no full upgrade'
 grep -Fxq 'sudo pacman -S --noconfirm --needed git' "$MOCK_LOG" || fail 'git missing own package'
 : > "$MOCK_LOG"
-install --distro arch --skip git,zsh,starship,nvim,docker,opencode
+install --distro arch --skip git,zsh,starship,nvim,docker,opencode,antigravity
 no_commands
 printf 'ok: real install preflight and independent git package, empty selection skips sudo\n'
 
@@ -415,6 +416,93 @@ for distro in debian ubuntu; do
   : > "$MOCK_LOG"
 done
 printf 'ok: Debian/Ubuntu upstream installer arguments, dependencies, reuse and cleanup\n'
+
+# Exercise Antigravity CLI installation with mocked manifest, SHA-512 check,
+# tar.gz extraction, checksum rejection, and existing-binary reuse.
+for distro in arch debian ubuntu; do
+  agy_home="$SANDBOX/agy-home-$distro"
+  agy_stage="$SANDBOX/agy-stage-$distro"
+  mkdir -p "$agy_home" "$agy_stage"
+  printf 'keep-zshrc\n' > "$agy_home/.zshrc"
+  HOME="$agy_home" STAGE="$agy_stage" ROOT="$ROOT" DISTRO_FAMILY="$distro" bash -c '
+    source "$ROOT/bootstrap/lib/common.sh"
+    source "$ROOT/bootstrap/lib/packages.sh"
+    source "$ROOT/bootstrap/distros/$DISTRO_FAMILY.sh"
+    source "$ROOT/bootstrap/lib/antigravity.sh"
+    source "$ROOT/bootstrap/modules/antigravity.sh"
+    DOTFILES_ROOT="$ROOT" DRY_RUN=0 CONFIG_ONLY=0
+    ANTIGRAVITY_DOWNLOAD_BASE_URL="https://example.invalid"
+
+    # Config-only must not install anything.
+    CONFIG_ONLY=1 module_antigravity
+    [ ! -e "$HOME/.local/bin/agy" ]
+    CONFIG_ONLY=0
+
+    # Build a fake antigravity tar.gz payload and compute its real SHA-512.
+    printf "#!/bin/sh\necho agy 1.9.9\n" > "$STAGE/antigravity"
+    chmod +x "$STAGE/antigravity"
+    tar -czf "$STAGE/agy.tar.gz" -C "$STAGE" antigravity
+    good_sha="$(sha512sum "$STAGE/agy.tar.gz" | awk "{print \$1}")"
+    platform="$(antigravity_platform)"
+
+    command_exists() {
+      case "$1" in
+        agy) return 1 ;;
+        *) command -v "$1" >/dev/null 2>&1 ;;
+      esac
+    }
+
+    # Checksum mismatch must fail without installing or leaking temp files.
+    curl() {
+      if [ "$1" = -fsSL ] && [ "$2" = "https://example.invalid/manifests/${platform}.json" ]; then
+        printf "{\"version\":\"1.9.9\",\"url\":\"https://example.invalid/agy.tar.gz\",\"sha512\":\"0000bad\"}\n"
+      elif [ "$1" = -fsSL ] && [ "$2" = -o ] && [ "$4" = "https://example.invalid/agy.tar.gz" ]; then
+        cp "$STAGE/agy.tar.gz" "$3"
+      else
+        return 1
+      fi
+    }
+    if module_antigravity; then exit 90; fi
+    [ ! -e "$HOME/.local/bin/agy" ]
+
+    # Valid manifest + SHA-512 installs executable ~/.local/bin/agy without touching ~/.zshrc or ~/.gemini.
+    curl() {
+      if [ "$1" = -fsSL ] && [ "$2" = "https://example.invalid/manifests/${platform}.json" ]; then
+        printf "{\"version\":\"1.9.9\",\"url\":\"https://example.invalid/agy.tar.gz\",\"sha512\":\"%s\"}\n" "$good_sha"
+      elif [ "$1" = -fsSL ] && [ "$2" = -o ] && [ "$4" = "https://example.invalid/agy.tar.gz" ]; then
+        cp "$STAGE/agy.tar.gz" "$3"
+      else
+        return 1
+      fi
+    }
+    module_antigravity
+    [ -x "$HOME/.local/bin/agy" ]
+    [ "$("$HOME/.local/bin/agy" --version)" = "agy 1.9.9" ]
+    [ "$(<"$HOME/.zshrc")" = "keep-zshrc" ]
+    [ ! -e "$HOME/.gemini" ]
+
+    # Second run reuses existing ~/.local/bin/agy without package installs or network calls.
+    pkg_install() { exit 91; }
+    curl() { exit 92; }
+    module_antigravity
+
+    rm -f "$HOME/.local/bin/agy"
+
+    # Existing agy on PATH is reused too.
+    command_exists() { [ "$1" = agy ]; }
+    module_antigravity
+  ' > "$OUT" 2>&1
+  if [ "$distro" = arch ]; then
+    grep -Fxq 'sudo pacman -S --noconfirm --needed curl ca-certificates tar gzip' "$MOCK_LOG" || fail 'Antigravity Arch dependencies missing'
+  else
+    grep -Fxq 'sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates tar gzip' "$MOCK_LOG" || fail 'Antigravity apt dependencies missing'
+  fi
+  contains 'SHA-512 mismatch'
+  contains 'Antigravity CLI already installed'
+  [ -z "$(ls -A "$TMPDIR")" ] || fail 'Antigravity installer leaked temp'
+  : > "$MOCK_LOG"
+done
+printf 'ok: Antigravity CLI manifest verification, extraction, reuse and cleanup\n'
 
 DOCKER_HOST=ssh://remote install --distro arch --only docker --dry-run --enable-docker-prune
 contains 'Skipping local engine, group and prune setup'
@@ -531,18 +619,21 @@ ROOT="$ROOT" bash -c '
   source "$ROOT/bootstrap/modules/starship.sh"
   source "$ROOT/bootstrap/distros/debian.sh"
   source "$ROOT/bootstrap/modules/opencode.sh"
+  source "$ROOT/bootstrap/modules/antigravity.sh"
   command_exists() { return 1; }
   DRY_RUN=1 CONFIG_ONLY=0 DISTRO_FAMILY=debian TARGET_USER=tester TARGET_SHELL=/bin/bash
   DOTFILES_ROOT="$ROOT"
   module_zsh
   module_starship
   module_opencode
+  module_antigravity
 ' > "$OUT" 2>&1
 contains 'apt-get install -y zsh git curl ca-certificates'
 contains 'apt-get install -y curl ca-certificates'
 contains 'sudo sh'
 contains 'https://opencode.ai/v2/install'
 contains '--no-modify-path'
+contains 'verify SHA-512 from manifest and install agy'
 [ -z "$(ls -A "$TMPDIR")" ] || fail 'missing-binary dry-run leaked temp'
-printf 'ok: dry-run works with missing zsh/starship/opencode/curl binaries\n'
+printf 'ok: dry-run works with missing zsh/starship/opencode/antigravity/curl binaries\n'
 printf 'All bootstrap checks passed.\n'

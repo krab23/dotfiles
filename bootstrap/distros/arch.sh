@@ -7,6 +7,15 @@ distro_install_opencode() {
   pkg_install opencode
 }
 
+distro_install_antigravity() {
+  [ "${CONFIG_ONLY:-0}" != 1 ] || return 0
+  source "$DOTFILES_ROOT/bootstrap/lib/antigravity.sh"
+  if ! command_exists agy && [ ! -x "$HOME/.local/bin/agy" ]; then
+    pkg_install curl ca-certificates tar gzip
+  fi
+  antigravity_install_upstream
+}
+
 distro_install_docker() {
   log_info "Installing Docker packages (Arch family)."
   pkg_install docker docker-compose docker-buildx

@@ -61,6 +61,15 @@ distro_install_opencode() {
   opencode_install_upstream
 }
 
+distro_install_antigravity() {
+  [ "${CONFIG_ONLY:-0}" != 1 ] || return 0
+  source "$DOTFILES_ROOT/bootstrap/lib/antigravity.sh"
+  if ! command_exists agy && [ ! -x "$HOME/.local/bin/agy" ]; then
+    pkg_install curl ca-certificates tar gzip
+  fi
+  antigravity_install_upstream
+}
+
 distro_install_docker() {
   log_info "Installing Docker Engine (${APT_FAMILY_LABEL} family)."
   pkg_install ca-certificates curl gnupg lsb-release

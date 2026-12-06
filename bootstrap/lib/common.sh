@@ -5,7 +5,7 @@ set -euo pipefail
 # Defaults run without --only; optional modules must be selected explicitly.
 # Each name belongs to exactly one group. Defaults run before optional modules;
 # every registered name maps to bootstrap/modules/<name>.sh and module_<name>.
-BOOTSTRAP_DEFAULT_MODULES=(git zsh starship nvim docker opencode)
+BOOTSTRAP_DEFAULT_MODULES=(git zsh starship nvim docker opencode antigravity)
 # Populate as optional installers land; do not advertise unimplemented modules.
 BOOTSTRAP_OPTIONAL_MODULES=()
 BOOTSTRAP_MODULES=("${BOOTSTRAP_DEFAULT_MODULES[@]}" "${BOOTSTRAP_OPTIONAL_MODULES[@]}")

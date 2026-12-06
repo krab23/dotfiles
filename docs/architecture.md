@@ -2,13 +2,14 @@
 
 `bootstrap/install.sh` is the single entrypoint.
 
-It composes six modules in dependency-independent order:
+It composes seven modules in dependency-independent order:
 - `git`
 - `zsh`
 - `starship`
 - `nvim`
 - `docker`
 - `opencode`
+- `antigravity`
 
 Flow:
 1. Parse and validate options/module lists.
@@ -26,6 +27,8 @@ Common helpers:
   executable selection, version checks, and headless provisioning entry points
 - `bootstrap/lib/opencode.sh`: user-local upstream installation for Debian/Ubuntu;
   distro hooks own dependencies and Arch's native package installation
+- `bootstrap/lib/antigravity.sh`: manifest-driven, SHA-512 verified installation
+  of `agy` into `~/.local/bin/agy` without modifying shell rc or auth state
 
 ## Execution modes
 
